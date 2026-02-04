@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberMine OS v4.0 - Hacker's Paradise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --dark-bg: #0a0a0a;
+            --terminal-gray: #1a1a1a;
+            --glow: 0 0 10px #00ff41;
+            --danger: #ff3e3e;
+            --warning: #f1c40f;
+            --spin-color: #6366f1;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #000;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--neon-green);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 414px;
+            height: 95vh;
+            background: var(--dark-bg);
+            border: 2px solid var(--neon-green);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--glow);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 10px;
+            border-bottom: 1px solid var(--neon-green);
+            text-align: center;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        /* Page Management */
+        .page { display: none; flex-direction: column; flex-grow: 1; overflow-y: auto; padding-bottom: 80px; }
+        .page.active { display: flex; }
+
+        /* Balance Card */
+        .balance-card {
+            padding: 20px;
+            margin: 15px;
+            text-align: center;
+            background: rgba(0,255,65,0.08);
+            border: 1px solid var(--neon-green);
+            border-radius: 10px;
+            box-shadow: inset 0 0 15px rgba(0, 255, 65, 0.1);
+        }
+        .balance-val { font-size: 38px; font-weight: bold; font-family: 'Fira Code'; text-shadow: var(--glow); }
+
+        /* Sections */
+        .section-title { padding: 10px 15px; font-size: 14px; color: #888; text-transform: uppercase; border-left: 3px solid var(--neon-green); margin: 10px 15px; background: #111;}
+
+        /* Game UI */
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 15px; }
+        .game-card {
+            background: #111; border: 1px solid var(--warning);
+            padding: 15px; border-radius: 8px; text-align: center;
+        }
+        .spin-card { border-color: var(--spin-color); }
+
+        /* Node Task Card */
+        .node-card {
+            background: var(--terminal-gray); border: 1px solid #333;
+            margin: 5px 15px; padding: 12px; display: flex;
+            justify-content: space-between; align-items: center; border-radius: 6px;
+        }
+
+        /* Buttons */
+        .hack-btn {
+            background: transparent; border: 1px solid var(--neon-green);
+            color: var(--neon-green); padding: 8px 12px;
+            cursor: pointer; font-family: 'Hind Siliguri'; border-radius: 4px;
+        }
+        .copy-btn { padding: 2px 8px; font-size: 11px; margin-left: 10px; background: var(--neon-green); color: #000; border: none; border-radius: 3px; cursor: pointer; }
+
+        /* Modal / Form */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 50;
+            display: none; flex-direction: column; padding: 20px; box-sizing: border-box;
+        }
+        .num-box {
+            background: #111; padding: 12px; margin: 8px 0;
+            border: 1px solid #333; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        /* Nav Bar */
+        .bottom-nav {
+            display: flex; border-top: 1px solid var(--neon-green);
+            background: #000; position: absolute; bottom: 0; width: 100%; z-index: 15;
+        }
+        .nav-item { flex: 1; padding: 15px; text-align: center; font-size: 12px; cursor: pointer; opacity: 0.5; }
+        .nav-item.active { opacity: 1; background: rgba(0,255,65,0.1); border-top: 2px solid var(--neon-green); }
+
+        /* Toast Message */
+        #toast {
+            visibility: hidden; position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+            background: var(--neon-green); color: #000; padding: 10px 20px; border-radius: 5px; font-weight: bold; z-index: 100;
+        }
+        #toast.show { visibility: visible; animation: fadeInOut 2s; }
+
+        @keyframes fadeInOut { 0% {opacity:0} 20% {opacity:1} 80% {opacity:1} 100% {opacity:0} }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div style="font-size: 18px; font-weight: bold; letter-spacing: 2px;">CYBER-MINE OS v4.0</div>
+    </div>
+
+    <!-- হোম পেজ -->
+    <div id="home-page" class="page active">
+        <div class="balance-card">
+            <div style="font-size: 13px; opacity: 0.8;">ব্যালেন্স (Data Vault)</div>
+            <div class="balance-val">৳<span class="balance-text">500</span></div>
+        </div>
+
+        <div class="section-title">পেমেন্ট গেমিং জোন</div>
+        <div class="game-grid">
+            <!-- Game 1 -->
+            <div class="game-card">
+                <div style="color: var(--warning); font-size: 13px; font-weight:bold;">কয়েন ফ্লিপ</div>
+                <div style="font-size: 10px; margin: 5px 0;">ফি: ৳৫০ | উইন: ৳১০০</div>
+                <button class="hack-btn" style="border-color:var(--warning); color:var(--warning); width:100%;" onclick="playCoinFlip()">খেলুন</button>
+            </div>
+            <!-- Game 2 -->
+            <div class="game-card spin-card">
+                <div style="color: var(--spin-color); font-size: 13px; font-weight:bold;">লাকি স্পিন</div>
+                <div style="font-size: 10px; margin: 5px 0;">ফি: ৳৩০ | উইন: ৳০-২০০</div>
+                <button class="hack-btn" style="border-color:var(--spin-color); color:var(--spin-color); width:100%;" onclick="playLuckySpin()">স্পিন</button>
+            </div>
+        </div>
+
+        <div class="section-title">অপারেশন লিস্ট (ফ্রি ইনকাম)</div>
+        <div id="task-list">
+            <div class="node-card">
+                <div>
+                    <div style="color:#fff; font-size:14px;">সার্ভার পেনিট্রেশন</div>
+                    <div style="font-size:11px;">রিওয়ার্ড: + ৳২০</div>
+                </div>
+                <button class="hack-btn" onclick="runTask('সার্ভার হ্যাক হচ্ছে...', 20)">EXEC</button>
+            </div>
+            <div class="node-card">
+                <div>
+                    <div style="color:#fff; font-size:14px;">এনক্রিপশন ব্রেকার</div>
+                    <div style="font-size:11px;">রিওয়ার্ড: + ৳১৫</div>
+                </div>
+                <button class="hack-btn" onclick="runTask('কোড ব্রেক হচ্ছে...', 15)">EXEC</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- প্রোফাইল পেজ -->
+    <div id="profile-page" class="page">
+        <div style="text-align:center; padding: 30px;">
+            <div style="font-size: 60px; text-shadow: var(--glow);">👤</div>
+            <div style="font-size: 22px; font-weight:bold; color:#fff; margin-top:10px;">এলিট হ্যাকার</div>
+            <div style="color: var(--neon-green); font-size: 12px;">অ্যাক্সেস লেভেল: রুট (Root)</div>
+        </div>
+        <div class="node-card">
+            <span>মোট ইনকাম:</span>
+            <span style="color: var(--neon-green); font-weight:bold;">৳<span class="balance-text">500</span></span>
+        </div>
+        <div class="node-card">
+            <span>রেফারেল কোড:</span>
+            <span style="font-family: 'Fira Code';">CYBER_786</span>
+        </div>
+    </div>
+
+    <!-- ডিপোজিট মডাল -->
+    <div id="deposit-modal" class="modal-overlay">
+        <h3 style="color: var(--neon-green);">ডেটা ডিপোজিট (ব্যালেন্স অ্যাড)</h3>
+        <p style="font-size: 12px; color: #888;">নিচের নম্বর কপি করে টাকা পাঠান:</p>
+        
+        <div class="num-box">
+            <span>বিকাশ: 01874742675</span>
+            <button class="copy-btn" onclick="copyText('01874742675')">কপি</button>
+        </div>
+        <div class="num-box">
+            <span>নগদ: 01874742675</span>
+            <button class="copy-btn" onclick="copyText('01874742675')">কপি</button>
+        </div>
+        <div class="num-box">
+            <span>বাইনান্স: 88776655</span>
+            <button class="copy-btn" onclick="copyText('88776655')">কপি</button>
+        </div>
+
+        <input type="number" id="dep-amount" placeholder="টাকার পরিমাণ লিখুন">
+        <input type="text" id="dep-txid" placeholder="ট্রানজেকশন আইডি (TxID)">
+        
+        <button class="hack-btn" style="width: 100%; margin-top:10px; background: var(--neon-green); color:#000;" onclick="submitDeposit()">কনফার্ম করুন</button>
+        <button class="hack-btn" style="width: 100%; margin-top:10px; border-color:var(--danger); color:var(--danger);" onclick="closeModal()">বন্ধ করুন</button>
+    </div>
+
+    <!-- নেভিগেশন -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('home', this)">কনসোল</div>
+        <div class="nav-item" onclick="openDeposit()">ডিপোজিট</div>
+        <div class="nav-item" onclick="showPage('profile', this)">প্রোফাইল</div>
+    </div>
+</div>
+
+<div id="toast">নাম্বার কপি হয়েছে!</div>
+
+<script>
+    let balance = 500;
+
+    function updateBalanceUI() {
+        document.querySelectorAll('.balance-text').forEach(el => el.innerText = balance);
+    }
+
+    function showPage(pageId, nav) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(pageId + '-page').classList.add('active');
+        nav.classList.add('active');
+    }
+
+    // কপি ফাংশন
+    function copyText(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast("নম্বর কপি করা হয়েছে!");
+        });
+    }
+
+    function showToast(msg) {
+        let t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // ডিপোজিট লজিক
+    function openDeposit() { document.getElementById('deposit-modal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('deposit-modal').style.display = 'none'; }
+
+    function submitDeposit() {
+        let amt = parseInt(document.getElementById('dep-amount').value);
+        if(!amt || amt < 10) return alert("সঠিক পরিমাণ দিন!");
+        balance += amt;
+        updateBalanceUI();
+        alert("ডিপোজিট রিকোয়েস্ট গ্রহণ করা হয়েছে। ব্যালেন্স আপডেট হয়েছে।");
+        closeModal();
+    }
+
+    // স্পিন গেম লজিক
+    function playLuckySpin() {
+        if(balance < 30) return alert("পর্যাপ্ত ব্যালেন্স নেই! ৩০ টাকা প্রয়োজন।");
+        balance -= 30;
+        updateBalanceUI();
+        
+        showToast("স্পিন ঘুরছে...");
+        setTimeout(() => {
+            const wins = [0, 0, 10, 20, 50, 100, 200];
+            const result = wins[Math.floor(Math.random() * wins.length)];
+            balance += result;
+            updateBalanceUI();
+            alert(result > 0 ? `অভিনন্দন! আপনি ৳${result} জিতেছেন!` : "দুঃখিত! এবার কিছু জিততে পারেননি।");
+        }, 1500);
+    }
+
+    // কয়েন ফ্লিপ লজিক
+    function playCoinFlip() {
+        if(balance < 50) return alert("ব্যালেন্স নেই!");
+        balance -= 50;
+        updateBalanceUI();
+        showToast("কয়েন টস হচ্ছে...");
+        setTimeout(() => {
+            if(Math.random() > 0.5) {
+                balance += 100;
+                alert("জিতলেন! ৳১০০ যোগ হয়েছে।");
+            } else {
+                alert("হারলেন! ভাগ্য ভালো ছিল না।");
+            }
+            updateBalanceUI();
+        }, 1200);
+    }
+
+    // টাস্ক লজিক
+    function runTask(msg, reward) {
+        showToast(msg);
+        setTimeout(() => {
+            balance += reward;
+            updateBalanceUI();
+            showToast(`৳${reward} যোগ হয়েছে!`);
+        }, 2000);
+    }
+
+    updateBalanceUI();
+</script>
+
+</body>
+</html>,
